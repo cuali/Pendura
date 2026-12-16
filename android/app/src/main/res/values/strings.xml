@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Pendura</string>
+    <string name="title_activity_main">Pendura</string>
+    <string name="package_name">cua.li.ti.pendura</string>
+    <string name="custom_url_scheme">cua.li.ti.pendura</string>
+</resources>

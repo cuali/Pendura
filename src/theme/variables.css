@@ -1,0 +1,49 @@
+/*
+ * Ionic CSS variables.
+ *
+ * The legacy app used the Ionic 1 colors "royal" (navigation bar) and
+ * "balanced" (active tab), so they are re-created here as custom Ionic colors.
+ */
+
+:root {
+  --ion-color-royal: #886aea;
+  --ion-color-royal-rgb: 136, 106, 234;
+  --ion-color-royal-contrast: #ffffff;
+  --ion-color-royal-contrast-rgb: 255, 255, 255;
+  --ion-color-royal-shade: #785dce;
+  --ion-color-royal-tint: #9479ec;
+
+  --ion-color-balanced: #33cd5f;
+  --ion-color-balanced-rgb: 51, 205, 95;
+  --ion-color-balanced-contrast: #ffffff;
+  --ion-color-balanced-contrast-rgb: 255, 255, 255;
+  --ion-color-balanced-shade: #2db454;
+  --ion-color-balanced-tint: #48d26f;
+}
+
+.ion-color-royal {
+  --ion-color-base: var(--ion-color-royal);
+  --ion-color-base-rgb: var(--ion-color-royal-rgb);
+  --ion-color-contrast: var(--ion-color-royal-contrast);
+  --ion-color-contrast-rgb: var(--ion-color-royal-contrast-rgb);
+  --ion-color-shade: var(--ion-color-royal-shade);
+  --ion-color-tint: var(--ion-color-royal-tint);
+}
+
+.ion-color-balanced {
+  --ion-color-base: var(--ion-color-balanced);
+  --ion-color-base-rgb: var(--ion-color-balanced-rgb);
+  --ion-color-contrast: var(--ion-color-balanced-contrast);
+  --ion-color-contrast-rgb: var(--ion-color-balanced-contrast-rgb);
+  --ion-color-shade: var(--ion-color-balanced-shade);
+  --ion-color-tint: var(--ion-color-balanced-tint);
+}
+
+.royal-toolbar {
+  --background: var(--ion-color-royal);
+  --color: var(--ion-color-royal-contrast);
+}
+
+ion-tab-bar {
+  --color-selected: var(--ion-color-balanced);
+}
