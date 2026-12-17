@@ -6,7 +6,8 @@ import type {
   Partner,
   PartnerAmount,
   PendingListItem,
-  PendingMap
+  PendingMap,
+  TransactionDetail
 } from './types'
 
 const FAKE_UUID = 'FEED-BABE-CAFE-FACE-DEAD-BEEF'
@@ -177,6 +178,38 @@ export function mine(active: ActivePending, pendings: PendingMap): Operation[] {
     })
 
   return credits.concat(debits).sort((a, b) => compareStrings(b.ts, a.ts))
+}
+
+/**
+ * Full transaction behind a `tid`: every raw operation sharing it in the
+ * active pending, in stored order. Returns `null` when the pending is
+ * missing or no operation matches (the not-found case).
+ *
+ * The balancing row is the one landing on the pending name and the shares
+ * are the per-partner rows leaving it; with swapped/negative amounts those
+ * roles follow the same `from`/`to` definitions.
+ */
+export function transactionDetail(
+  active: ActivePending,
+  pendings: PendingMap,
+  tid: string
+): TransactionDetail | null {
+  const pending = pendings[active.uuid]
+  if (!pending || !tid) {
+    return null
+  }
+
+  const operations = pending.operations.filter(operation => operation.tid === tid)
+  if (operations.length === 0) {
+    return null
+  }
+
+  const balancing = operations.find(operation => operation.to === pending.name) ?? null
+  const shares = operations.filter(operation => operation.from === pending.name)
+  const total = balancing?.amount ?? shares.reduce((sum, operation) => sum + operation.amount, 0)
+  const author = balancing?.from ?? tid.split('¦')[0] ?? ''
+
+  return { tid, ts: operations[0].ts, operations, balancing, shares, total, author }
 }
 
 /** Joins the active user to a pending (or switches to an already joined one). */

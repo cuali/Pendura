@@ -8,7 +8,8 @@ import {
   mine as computeMine,
   partners as computePartners,
   pendingList as computePendingList,
-  registerTransaction
+  registerTransaction,
+  transactionDetail as computeTransactionDetail
 } from '@/services/operations'
 import { readJSON, writeJSON } from '@/services/storage'
 import { generateUuid } from '@/services/uuid'
@@ -18,7 +19,8 @@ import type {
   Operation,
   Partner,
   PendingListItem,
-  PendingMap
+  PendingMap,
+  TransactionDetail
 } from '@/services/types'
 
 const PENDINGS_KEY = 'Pendura.pendings'
@@ -48,6 +50,11 @@ export const partners = computed<Partner[]>(() => computePartners(pendings, acti
 
 export function pendingList(): PendingListItem[] {
   return computePendingList(pendings)
+}
+
+/** Full transaction behind a `tid` in the active pending, or `null` if unknown. */
+export function operationDetail(tid: string): TransactionDetail | null {
+  return computeTransactionDetail(active, pendings, tid)
 }
 
 /** Persists active and pendings with the same localStorage keys the legacy app used. */

@@ -54,3 +54,18 @@ export interface NewPending {
   name: string
   nick: string
 }
+
+/** Display-ready view of a full transaction: every operation sharing one `tid`. */
+export interface TransactionDetail {
+  tid: string
+  ts: string
+  /** All raw operations for the tid, in stored order. */
+  operations: Operation[]
+  /** The row landing on the pending name (`to === pending.name`), when present. */
+  balancing: Operation | null
+  /** Per-partner rows leaving the pending name (`from === pending.name`). */
+  shares: Operation[]
+  /** Balancing amount in cents, or the sum of the shares when there is none. */
+  total: number
+  author: string
+}

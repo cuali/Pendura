@@ -11,7 +11,7 @@
           v-for="(operation, index) in mine"
           :key="index"
           button
-          :href="operationHref(operation)"
+          :routerLink="{ name: 'operation-detail', params: { tid: operation.tid } }"
         >
           <ion-label>
             <div class="row-top">
@@ -50,11 +50,6 @@ import {
 import { cardOutline } from 'ionicons/icons'
 import { active, mine } from '@/stores/pendura'
 import { formatCurrency, formatDateTime } from '@/utils/format'
-import type { Operation } from '@/services/types'
-
-// TODO: the operation detail page is still missing. The link is kept from the
-// legacy app as a reminder; it currently falls back to the balance tab.
-const operationHref = (operation: Operation): string => `/tabs/operations/${encodeURIComponent(operation.tid)}`
 </script>
 
 <style scoped>

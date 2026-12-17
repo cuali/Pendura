@@ -10,7 +10,8 @@ import {
   mine,
   pendingList,
   registerTransaction,
-  sumup
+  sumup,
+  transactionDetail
 } from './operations'
 import type { ActivePending, Operation, PendingMap } from './types'
 
@@ -197,6 +198,75 @@ describe('registerTransaction', () => {
       amount: -0,
       to: 'Alain'
     })
+  })
+})
+
+describe('transactionDetail', () => {
+  it('returns the balancing row, shares, total and author of a multi-partner transaction', () => {
+    const pendings = pendingMap([])
+    registerTransaction(pendings, activeAs('Alain'), TS, { Oubli: 12.34, Amnésia: 5 })
+
+    expect(transactionDetail(activeAs('Alain'), pendings, 'Alain¦1')).toEqual({
+      tid: 'Alain¦1',
+      ts: TS,
+      operations: [
+        { ts: TS, tid: 'Alain¦1', from: 'Alain', amount: 1734, to: 'Pendura' },
+        { ts: TS, tid: 'Alain¦1', from: 'Pendura', amount: 500, to: 'Amnésia' },
+        { ts: TS, tid: 'Alain¦1', from: 'Pendura', amount: 1234, to: 'Oubli' }
+      ],
+      balancing: { ts: TS, tid: 'Alain¦1', from: 'Alain', amount: 1734, to: 'Pendura' },
+      shares: [
+        { ts: TS, tid: 'Alain¦1', from: 'Pendura', amount: 500, to: 'Amnésia' },
+        { ts: TS, tid: 'Alain¦1', from: 'Pendura', amount: 1234, to: 'Oubli' }
+      ],
+      total: 1734,
+      author: 'Alain'
+    })
+  })
+
+  it('keeps the balancing/shares definitions for a negative (swapped) transaction', () => {
+    const pendings = pendingMap([])
+    registerTransaction(pendings, activeAs('Alain'), TS, { Oubli: -1 })
+
+    expect(transactionDetail(activeAs('Alain'), pendings, 'Alain¦1')).toEqual({
+      tid: 'Alain¦1',
+      ts: TS,
+      operations: [
+        { ts: TS, tid: 'Alain¦1', from: 'Pendura', amount: 100, to: 'Alain' },
+        { ts: TS, tid: 'Alain¦1', from: 'Oubli', amount: 100, to: 'Pendura' }
+      ],
+      balancing: { ts: TS, tid: 'Alain¦1', from: 'Oubli', amount: 100, to: 'Pendura' },
+      shares: [{ ts: TS, tid: 'Alain¦1', from: 'Pendura', amount: 100, to: 'Alain' }],
+      total: 100,
+      author: 'Oubli'
+    })
+  })
+
+  it('returns null for an unknown tid, an empty tid and a missing pending', () => {
+    const pendings = pendingMap([operation('Oubli', 'Pendura', 1234, 'Oubli¦1')])
+
+    expect(transactionDetail(activeAs('Alain'), pendings, 'unknown¦9')).toBeNull()
+    expect(transactionDetail(activeAs('Alain'), pendings, '')).toBeNull()
+    expect(transactionDetail({ uuid: 'missing', name: 'X', nick: 'Zé' }, pendings, 'Oubli¦1')).toBeNull()
+  })
+
+  it('only returns the operations sharing the tid and does not mutate the pendings', () => {
+    const pendings = pendingMap([
+      operation('Oubli', 'Pendura', 1234, 'Oubli¦1'),
+      operation('Pendura', 'Amnésia', 1234, 'Oubli¦1'),
+      operation('Alain', 'Pendura', 50, 'Alain¦1')
+    ])
+    const snapshot = JSON.parse(JSON.stringify(pendings)) as PendingMap
+
+    const detail = transactionDetail(activeAs('Alain'), pendings, 'Oubli¦1')
+
+    expect(detail?.operations).toEqual([
+      operation('Oubli', 'Pendura', 1234, 'Oubli¦1'),
+      operation('Pendura', 'Amnésia', 1234, 'Oubli¦1')
+    ])
+    expect(detail?.total).toBe(1234)
+    expect(detail?.author).toBe('Oubli')
+    expect(pendings).toEqual(snapshot)
   })
 })
 
